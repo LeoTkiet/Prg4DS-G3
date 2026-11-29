@@ -25,8 +25,22 @@ import pandas as pd
  
 log = logging.getLogger(__name__)
  
+# Nguồn định nghĩa duy nhất cho khóa và danh sách quý (preprocessing/notebook import lại từ đây).
 KEY = "unique_aer_id_number"
- 
+
+# Gốc repo dùng để rút gọn đường dẫn trong log (tránh lộ đường dẫn máy cá nhân).
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _display_path(path: str | Path) -> str:
+    """Trả về đường dẫn tương đối (dấu `/`) với gốc repo nếu có thể, nếu không giữ nguyên."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return str(p)
+
+
 # Khớp cả hai kiểu tên file:
 # animalandveterinary-event-2025q1.json(.zip)
 # animalandveterinary-event-2025q1-0001-of-0001.json(.zip)   (một quý có thể có nhiều phần)
@@ -49,7 +63,7 @@ def discover_raw_files(raw_dir: str | Path = "data/raw") -> List[Path]:
     """
     raw_path = Path(raw_dir)
     if not raw_path.is_dir():
-        log.warning(f"Thư mục raw không tồn tại: {raw_path.resolve()}")
+        log.warning(f"Thư mục raw không tồn tại: {_display_path(raw_path)}")
         return []
  
     found: dict[tuple[str, str], Path] = {}  # (quý, tên không đuôi) → Path
@@ -64,7 +78,7 @@ def discover_raw_files(raw_dir: str | Path = "data/raw") -> List[Path]:
         found[k] = f
  
     files = [found[k] for k in sorted(found)]
-    log.info(f"Tìm thấy {len(files)} file dữ liệu trong {raw_path.resolve()}")
+    log.info(f"Tìm thấy {len(files)} file dữ liệu trong {_display_path(raw_path)}")
     return files
  
  
@@ -260,7 +274,7 @@ def build_consolidated_tables(
             if tmp_path.exists():
                 tmp_path.unlink()
             raise
-    log.info(f"Đã lưu 4 bảng vào {processed.resolve()}")
+    log.info(f"Đã lưu 4 bảng vào {_display_path(processed)}")
  
     return out["reports"], out["drugs"], out["reactions"], out["outcomes"]
 

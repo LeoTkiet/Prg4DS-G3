@@ -23,11 +23,21 @@ def bootstrap_binary_prop(
     cách lấy mẫu có hoàn lại trực tiếp; ``method="binomial"`` dùng xấp xỉ
     Binomial(n, p_hat)/n, nhanh hơn nhưng vẫn tương đương khi n lớn. Truyền
     ``random_generator`` để dùng chung một Generator (giữ đúng thứ tự quét của notebook).
+
+    Các ô ``NaN`` được bỏ qua trước khi ước lượng; đầu vào còn lại bắt buộc là
+    nhị phân ``{0, 1}``, nếu không hàm raise ``ValueError`` (tránh CI > 100% do
+    truyền nhầm tỷ lệ/số đếm liên tục).
     """
+    if method not in {"binomial", "resample"}:
+        raise ValueError(f"method không hợp lệ: {method!r}")
+
     vals = np.asarray(values, dtype=float)
+    vals = vals[~np.isnan(vals)]  # bỏ ô khuyết trước khi tính tỷ lệ
     n = len(vals)
     if n == 0:
         return np.nan, np.nan, np.nan, 0
+    if not np.isin(vals, (0.0, 1.0)).all():
+        raise ValueError("bootstrap_binary_prop: values phải là biến nhị phân {0, 1} sau khi lọc NaN")
 
     p = float(vals.mean())
     point_pct = p * 100.0
@@ -41,10 +51,8 @@ def bootstrap_binary_prop(
                 dtype=float,
                 count=n_boot,
             )
-        elif method == "binomial":
+        else:  # method == "binomial" (đã kiểm tra ở đầu hàm)
             draws = rng.binomial(n, p, size=n_boot) / n
-        else:
-            raise ValueError(f"method không hợp lệ: {method!r}")
 
     lo, hi = np.percentile(draws, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return point_pct, float(lo * 100.0), float(hi * 100.0), n

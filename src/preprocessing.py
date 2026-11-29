@@ -18,8 +18,9 @@ import numpy as np
 import pandas as pd
 
 
-KEY = "unique_aer_id_number"
-EXPECTED_QUARTERS = ("2025q1", "2025q2", "2025q3", "2025q4", "2026q1")
+# Nguồn định nghĩa duy nhất nằm ở data_loader; import lại để tương thích với
+# notebook/module hiện tại (re-export).
+from src.data_loader import EXPECTED_QUARTERS, KEY  # noqa: F401
 
 # Hệ số quy đổi đơn vị tuổi sang năm (age_years = age_raw / factor)
 AGE_UNIT_TO_YEARS: Dict[str, float] = {
