@@ -3,7 +3,7 @@
 
 > **Đồ án cuối kỳ môn học:** CSC17104 – Lập trình cho Khoa học Dữ liệu (Programming for Data Science)  
 > **Trường:** Đại học Khoa học Tự nhiên, ĐHQG-HCM (FIT@HCMUS)  
-> **Nhóm thực hiện:** Global Ban
+> **Nhóm thực hiện:** Global Ban  
 > **Drive đồ án:** https://drive.google.com/drive/folders/1wzgOSg2hi_MEvgz5dCnEI01W2bJNMnE6?usp=sharing
 ---
 
