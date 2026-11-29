@@ -128,7 +128,7 @@ Prg4DS-G3/
 ├── LICENSE                                # Giấy phép mã nguồn của kho lưu trữ
 ├── .gitignore                             # Cấu hình bỏ qua các tệp dữ liệu lớn trong data/raw và data/processed
 ├── data/
-│   ├── raw/                               # Chứa các file JSON tải từ openFDA (2025 Q1 - 2026 Q1) [Không commit]
+│   ├── raw/                               # 6 file .json trong drive nhóm: Prg4DS_Group3/data/raw
 │   ├── processed/                         # Chứa 4 bảng phẳng thô (.csv, 77 cột) & clean/ đã chuẩn hóa lõi [Không commit]
 │   │   └── clean/                         # 4 bảng thú y sạch lõi (93.812 ca, loại Human, chuẩn hóa SI & khử trùng)
 │   └── data_dictionary.md                 # Từ điển dữ liệu v2 chi tiết 77 cột và 21 biến dẫn xuất
@@ -234,8 +234,8 @@ flowchart LR
 - **Kết quả thực tế:**
   - Xây dựng Pipeline chống rò rỉ dữ liệu nghiêm ngặt: loại bỏ toàn bộ thông tin hậu nghiệm (`outcome`, `treated_for_ae`, `duration`) và ghi vết đầy đủ chuỗi kiểm toán số dòng (`94.412 → 93.812` non-human → `83.716` có nhãn `serious_ae`, loại `10.096` hồ sơ khuyết nhãn).
   - Chia tập theo thời gian: Huấn luyện trên 4 quý 2025 (`68.340` mẫu có nhãn) với `TimeSeriesSplit` cuốn chiếu 3-fold; chấm điểm toàn bộ `17.182` hồ sơ **Quý 1/2026** và đánh giá chỉ số trên `15.376` hồ sơ có nhãn `serious_ae`.
-  - So sánh mô hình: `HistGradientBoostingClassifier` vượt trội cả 3 mô hình đối chứng (CV 2025 AP `0.7819` vs `RandomForest 0.7649`, `LogisticRegression 0.7308`, `DummyClassifier 0.4054`), đạt **AP (PR-AUC) = 0.7908** (so với đường cơ sở điểm hằng trên test `0.4257`) và **ROC-AUC = 0.8385** trên tập Test 2026 Q1.
-  - Xác lập ngưỡng phân loại tối ưu **$0.396$** từ Out-of-Fold 2025, đạt **Recall = 78.99%**, **Precision = 66.98%** và **F1-score = 0.7249** trên tập Test 2026 Q1; đồng thời thống kê tải lượng gắn cờ triage trên toàn bộ `17.182` hồ sơ 2026 Q1.
+  - So sánh mô hình: `HistGradientBoostingClassifier` vượt trội cả 3 mô hình đối chứng (CV 2025 AP `0.7821` vs `RandomForest 0.7652`, `LogisticRegression 0.7310`, `DummyClassifier 0.4054`), đạt **AP (PR-AUC) = 0.7909** (so với đường cơ sở điểm hằng trên test `0.4257`) và **ROC-AUC = 0.8385** trên tập Test 2026 Q1.
+  - Xác lập ngưỡng phân loại tối ưu **$0.389$** từ Out-of-Fold 2025, đạt **Recall = 79.77%**, **Precision = 66.66%** và **F1-score = 0.7263** trên tập Test 2026 Q1; đồng thời thống kê tải lượng gắn cờ triage trên toàn bộ `17.182` hồ sơ 2026 Q1.
   - Phân tích tầm quan trọng bằng Permutation Importance, phân rã lỗi theo loài/người báo cáo/tuổi và đối chiếu tổng lượng ca nghiêm trọng theo tuần/tháng giữa 2026 Q1 và cùng kỳ 2025 Q1.
 
 ### Giai đoạn 5: Tổng kết, Đảm bảo Tái lập (Reproducibility) & Chuẩn bị Bảo vệ
@@ -284,16 +284,16 @@ Dựa trên toàn bộ cơ sở dữ liệu **94.412 báo cáo sự cố bất l
 
 ### 6.3. Dự báo Mức độ Nghiêm trọng & Phân tầng Ưu tiên (ML Q6 — `03_ml_question.ipynb`)
 1. **Hiệu năng vượt trội trong dự báo ngoài thời gian (Out-of-Time Generalization):**
-   - Trên **15.376** hồ sơ có nhãn thuộc tập kiểm thử độc lập **2026 Q1** (trong tổng số **17.182** hồ sơ 2026 Q1 được chấm điểm), mô hình `HistGradientBoostingClassifier` đạt **AP (PR-AUC) = 0.7908** (vượt trội đường cơ sở điểm hằng trên test là **0.4257**; trên CV 2025 đạt `0.7819` vs `RandomForest 0.7649`, `LogisticRegression 0.7308` và `DummyClassifier 0.4054`) và **ROC-AUC = 0.8385**.
+   - Trên **15.376** hồ sơ có nhãn thuộc tập kiểm thử độc lập **2026 Q1** (trong tổng số **17.182** hồ sơ 2026 Q1 được chấm điểm), mô hình `HistGradientBoostingClassifier` đạt **AP (PR-AUC) = 0.7909** (vượt trội đường cơ sở điểm hằng trên test là **0.4257**; trên CV 2025 đạt `0.7821` vs `RandomForest 0.7652`, `LogisticRegression 0.7310` và `DummyClassifier 0.4054`) và **ROC-AUC = 0.8385**.
 2. **Ngưỡng Triage lâm sàng và khả năng bắt giữ ca nguy cấp:**
-   - Áp dụng ngưỡng cắt xác suất tối ưu **$0.396$** (xác định độc lập qua kiểm định chéo Out-of-Fold trên dữ liệu năm 2025), mô hình đạt **Recall = 78.99%**, **Precision = 66.98%** và **F1-score = 0.7249** trên tập Test có nhãn Quý 1/2026.
-   - Hệ thống Triage tự động có thể phát hiện sớm và gắn cờ ưu tiên xử lý gần **79% tổng số ca biến cố nghiêm trọng thực tế** ngay tại thời điểm tiếp nhận hồ sơ mà không bị rò rỉ thông tin hậu nghiệm, đồng thời hỗ trợ ước lượng tải lượng gắn cờ trên toàn bộ `17.182` hồ sơ 2026 Q1 (bao gồm cả `1.806` hồ sơ chưa gán nhãn).
+   - Áp dụng ngưỡng cắt xác suất tối ưu **$0.389$** (xác định độc lập qua kiểm định chéo Out-of-Fold trên dữ liệu năm 2025), mô hình đạt **Recall = 79.77%**, **Precision = 66.66%** và **F1-score = 0.7263** trên tập Test có nhãn Quý 1/2026.
+   - Hệ thống Triage tự động có thể phát hiện sớm và gắn cờ ưu tiên xử lý gần **80% tổng số ca biến cố nghiêm trọng thực tế** ngay tại thời điểm tiếp nhận hồ sơ mà không bị rò rỉ thông tin hậu nghiệm, đồng thời hỗ trợ ước lượng tải lượng gắn cờ trên toàn bộ `17.182` hồ sơ 2026 Q1 (bao gồm cả `1.806` hồ sơ chưa gán nhãn).
 3. **Các yếu tố quyết định mức độ nghiêm trọng (Permutation Importance trên 2026 Q1):**
    - 4 nhóm đặc trưng có ảnh hưởng lớn nhất đến AP (PR-AUC):
-     1. **Hoạt chất chính (`top_active_ingredients`):** làm giảm **0.1763** AP khi xáo trộn (yếu tố chi phối lớn nhất).
-     2. **Đường dùng thuốc chính (`route_primary`):** làm giảm **0.0588** AP.
-     3. **Phân loại bản chất biến cố (`type_of_information`):** làm giảm **0.0458** AP.
-     4. **Dạng bào chế chính (`dosage_form_primary`):** làm giảm **0.0158** AP.
+     1. **Hoạt chất chính (`top_active_ingredients`):** làm giảm **0.1725** AP khi xáo trộn (yếu tố chi phối lớn nhất).
+     2. **Đường dùng thuốc chính (`route_primary`):** làm giảm **0.0623** AP.
+     3. **Phân loại bản chất biến cố (`type_of_information`):** làm giảm **0.0455** AP.
+     4. **Dạng bào chế chính (`dosage_form_primary`):** làm giảm **0.0159** AP.
 4. **Kiểm tra Temporal Drift & Đối chiếu xu hướng tuần/tháng 2026 Q1 vs. 2025 Q1:**
    - Tỷ lệ ca nghiêm trọng trong nhóm có nhãn giữ mức ổn định cao giữa Train 2025 (**41.87%**) và Test 2026 Q1 (**42.57%**, chênh nhẹ **+0.70 điểm phần trăm**).
    - Tuy nhiên, khi đối chiếu tổng lượng báo cáo nghiêm trọng theo tuần/tháng với dự báo cơ sở cùng kỳ 2025 Q1 (**MAE = 89.5 ca/tuần** và **387.7 ca/tháng**), hai tháng đầu năm 2026 thấp hơn cùng kỳ (**Tháng 1: −419 ca**, **Tháng 2: −265 ca**) nhưng **Tháng 3 tăng vọt (+479 ca)** (tuần 12–13 tăng `+292` và `+186` ca/tuần). Do đó, tổng lượng 2026 Q1 không khớp hoàn toàn dự báo cơ sở cố định từ 2025 Q1 và cần kết hợp bối cảnh độ trễ đăng tải snapshot.

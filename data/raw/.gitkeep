@@ -1,2 +1,1 @@
-# Thư mục lưu trữ dữ liệu thô (JSON/ZIP) tải về từ openFDA Animal & Veterinary Adverse Events.
-# Các file dữ liệu lớn sẽ được Git bỏ qua theo cấu hình trong .gitignore.
+# Tải 6 file .json trong drive nhóm: Prg4DS_Group3/data/raw về để chạy NB01.
