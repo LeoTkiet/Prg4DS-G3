@@ -94,6 +94,11 @@ def _flat(prefix: str, d: dict | None) -> dict:
     return {f"{prefix}_{k}": v for k, v in (d or {}).items()}
 
 
+def _stringify_lists(v):
+    """Khớp dtype giữa DataFrame in-memory và bản đọc lại từ CSV."""
+    return str(v) if isinstance(v, list) else v
+
+
 def load_and_flatten_quarter(file_path: str | Path) -> Dict[str, pd.DataFrame]:
     """
     Đọc 1 file JSON của openFDA và tách thành 4 DataFrame:
@@ -132,7 +137,7 @@ def load_and_flatten_quarter(file_path: str | Path) -> Dict[str, pd.DataFrame]:
             "female_physio_status": a.get("female_animal_physiological_status"),
             **_flat("age", a.get("age")),
             **_flat("weight", a.get("weight")),
-            "is_crossbred": breed.get("is_crossbred"),
+            "is_crossbred": _stringify_lists(breed.get("is_crossbred")),
             "breed_component": ";".join(map(str, bc)),
             **_flat("duration", r.get("duration")),
             "health_prior_condition": (r.get("health_assessment_prior_to_exposure") or {}).get("condition"),
@@ -150,7 +155,7 @@ def load_and_flatten_quarter(file_path: str | Path) -> Dict[str, pd.DataFrame]:
  
         # --- drugs: mỗi thuốc một dòng, hoạt chất nối bằng ';' ---
         for i, d in enumerate(r.get("drug", []) or []):
-            drow = {k: v for k, v in d.items()
+            drow = {k: _stringify_lists(v) for k, v in d.items()
                     if k not in ("dose", "manufacturer", "active_ingredients",
                                   "frequency_of_administration")}
             drow.update({
