@@ -18,8 +18,9 @@ import numpy as np
 import pandas as pd
 
 
-KEY = "unique_aer_id_number"
-EXPECTED_QUARTERS = ("2025q1", "2025q2", "2025q3", "2025q4", "2026q1")
+# Nguồn định nghĩa duy nhất nằm ở data_loader; import lại để tương thích với
+# notebook/module hiện tại (re-export).
+from src.data_loader import EXPECTED_QUARTERS, KEY  # noqa: F401
 
 # Hệ số quy đổi đơn vị tuổi sang năm (age_years = age_raw / factor)
 AGE_UNIT_TO_YEARS: Dict[str, float] = {
@@ -154,7 +155,7 @@ def _strip_string_columns(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _normalize_placeholder_to_nan(series: pd.Series) -> pd.Series:
+def normalize_placeholder_to_nan(series: pd.Series) -> pd.Series:
     """Chuyển các chuỗi thiếu ẩn (Unknown, MSK, Noinformationsupplied, *(Unknown)...) thành NaN."""
     def _clean(val):
         if pd.isna(val):
@@ -312,7 +313,7 @@ def attach_drug_summary(
     if "used_according_to_label" in d_sub.columns:
         has_off |= d_sub["used_according_to_label"].astype(str).str.strip().str.lower().eq("false")
     if "off_label_use" in d_sub.columns:
-        has_off |= _normalize_placeholder_to_nan(d_sub["off_label_use"]).notna()
+        has_off |= normalize_placeholder_to_nan(d_sub["off_label_use"]).notna()
     off_keys = set(d_sub.loc[has_off, KEY].unique())
     df["has_off_label_use"] = df[KEY].isin(off_keys).astype("Int64")
 
@@ -327,7 +328,7 @@ def attach_drug_summary(
     ):
         if src_col in d_sub.columns:
             valid_d = d_sub[[KEY, src_col]].copy()
-            valid_d[src_col] = _normalize_placeholder_to_nan(valid_d[src_col])
+            valid_d[src_col] = normalize_placeholder_to_nan(valid_d[src_col])
             first_map = valid_d.dropna(subset=[src_col]).drop_duplicates(KEY).set_index(KEY)[src_col]
             df[dst_col] = df[KEY].map(first_map).fillna("Unknown")
 
@@ -484,7 +485,7 @@ def clean_drugs(
     # 4. Chuẩn hóa danh mục, boolean & thiếu ẩn
     for col in ("route", "administered_by", "dosage_form", "atc_vet_code"):
         if col in df.columns:
-            cleaned = _normalize_placeholder_to_nan(df[col])
+            cleaned = normalize_placeholder_to_nan(df[col])
             df[col] = cleaned.fillna("Unknown")
 
     for col in DRUG_BOOL_COLS:
@@ -493,7 +494,7 @@ def clean_drugs(
             df[col] = _normalize_boolean_series(df[col], missing_label=missing_lbl)
 
     if "active_ingredients" in df.columns:
-        ai_clean = _normalize_placeholder_to_nan(df["active_ingredients"])
+        ai_clean = normalize_placeholder_to_nan(df["active_ingredients"])
         stats["drugs_active_ing_missing_effective"] = int(ai_clean.isna().sum())
         df["active_ingredients_clean"] = ai_clean
 
@@ -568,7 +569,7 @@ def clean_reactions(
 
     # 4. Chuẩn hóa nhãn & ép kiểu
     if "accuracy" in df.columns:
-        df["accuracy"] = _normalize_placeholder_to_nan(df["accuracy"]).fillna("Unknown")
+        df["accuracy"] = normalize_placeholder_to_nan(df["accuracy"]).fillna("Unknown")
     if "number_of_animals_affected" in df.columns:
         num = pd.to_numeric(df["number_of_animals_affected"], errors="coerce")
         df["number_of_animals_affected"] = num.where(num >= 0).round().astype("Int64")

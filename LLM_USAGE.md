@@ -187,6 +187,22 @@ Tài liệu này ghi nhận toàn bộ các lần sử dụng công cụ AI/LLM 
 
 ---
 
+### Lần 14 — Rà soát/refactor toàn bộ notebook và hoàn thiện Mục 6 NB03 (2026-11-29)
+- **Thành viên:** Đinh Công Khang (`24120332`)
+- **Công cụ:** OpenCode (AI coding agent; model `opencode/big-pickle`)
+- **Đã hỏi gì:**
+  - Đóng vai reviewer, chỉ ra các vấn đề thật (mức độ nghiêm trọng, dòng code, đầu vào/tình huống kích hoạt, diff tối thiểu) trong 8 notebook, không đưa nhận xét chỉ về style/đặt tên/định dạng, và áp dụng các bản sửa đã được kiểm chứng.
+  - Hoàn thiện Mục 6 (`6.1`–`6.4`) của `notebooks/03_ml_question.ipynb` từ kết quả thực thi có trong notebook, với yêu cầu ngôi xưng **"em"** và văn phong báo cáo gửi giảng viên.
+  - Ghi nhận lần sử dụng này vào `LLM_USAGE.md` và chia công việc thành 2 commit local: (1) refactor notebook, (2) Mục 6 + khai báo AI.
+- **Đã sử dụng hoặc chỉnh sửa câu trả lời thế nào:**
+  - Không áp dụng ngay nhận xét của AI: đối chiếu từng phát hiện với output thực tế trước khi sửa. Các con số Q2 (`58.256`, `66.544`, `13.351`), Q5 (`964` đàn, `attack_rate` trung vị `0,4325`, `H = 67,0823`, `p = 1,6191e-12`) và Q6 (AP `0,7909`, baseline `0,4257`, ROC-AUC `0,8385`, ngưỡng `0,389`) được lấy từ notebook/chạy kiểm chứng, không suy diễn từ README.
+  - Áp dụng diff có biên tập: đưa `bootstrap_binary_prop`, `ror_2x2`, `haldane_2x2` vào `src/stats_utils.py`, đổi `_normalize_placeholder_to_nan` thành `normalize_placeholder_to_nan`, sửa `src/data_loader.py` để chuỗi hóa ô dạng `list` ngay khi trích xuất, và sửa NB01 luôn gọi `load_processed(PROCESSED_DIR)` sau khi build để hai nhánh cache/rebuild cùng `dtype=str`.
+  - Kiểm chứng bằng chạy thử trong bộ nhớ (0 ô dạng `list`, `df.duplicated()` và `value_counts()` chạy tốt), `validate.py` (`ALL OK` cho 8 notebook), `nbformat.validate` (`NBFORMAT OK`) và `py_compile`; **đã chạy lại toàn bộ notebook** để kiểm chứng nên output lưu trong file phản ánh đúng code đã sửa. Các metric NB03 thay đổi nhẹ sau khi đổi sang `normalize_placeholder_to_nan` và `standardize_animal_age_and_weight`: AP `0,7908 → 0,7909`, ngưỡng `0,396 → 0,389`, Recall `78,99% → 79,77%`, F1 `0,7249 → 0,7263` — khớp với các số đã trích trong Mục 6.1.
+  - AI chỉ soạn nháp Mục 6; thành viên tự đối chiếu từng nhận định với output/nguồn dữ liệu, sau đó hiệu chỉnh lại ngôi xưng và văn phong phản ánh cá nhân theo hướng trang trọng (đổi "mình" sang "em", bỏ cách diễn đạt suồng sã) trước khi chấp nhận.
+  - Chủ động tách commit theo yêu cầu: commit refactor giữ nguyên cell 12 của NB03 như bản HEAD, commit sau mới đưa Mục 6 và nhật ký AI vào; không push.
+
+---
+
 ## Mẫu ghi nhận cho các phiên tiếp theo
 
 ```markdown
