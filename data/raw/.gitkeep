@@ -1,0 +1,2 @@
+# Thư mục lưu trữ dữ liệu thô (JSON/ZIP) tải về từ openFDA Animal & Veterinary Adverse Events.
+# Các file dữ liệu lớn sẽ được Git bỏ qua theo cấu hình trong .gitignore.
